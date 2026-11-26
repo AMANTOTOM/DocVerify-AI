@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 pytest.importorskip("pytesseract")
 
-from ocr import read_image  # noqa: E402
+from ocr import read_image
 
 needs_tesseract = pytest.mark.skipif(
     shutil.which("tesseract") is None, reason="Tesseract is not installed"
