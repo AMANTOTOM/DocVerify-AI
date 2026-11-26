@@ -8,5 +8,5 @@
    python-multipart
    pytesseract
    pillow
-   pymupdf
+   pypdfium2
    
