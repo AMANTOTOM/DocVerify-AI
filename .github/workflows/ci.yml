@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build backend image
         run: docker build -t docverify-backend ./backend
-  
+
   build-frontend:
     runs-on: ubuntu-latest
     steps:
@@ -20,7 +20,6 @@ jobs:
       - name: Build frontend image
         run: docker build -t docverify-frontend ./frontend
 
-  
   lint-and-test:
     runs-on: ubuntu-latest
     services:
@@ -42,6 +41,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install Tesseract
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng tesseract-ocr-deu
+
       - name: Install packages
         run: pip install -r requirements-dev.txt
 
@@ -53,3 +55,6 @@ jobs:
 
       - name: Integration tests
         run: pytest test_integration.py -v
+
+      - name: OCR tests
+        run: pytest test_ocr.py -v
