@@ -115,3 +115,32 @@ Phase 3 is due on 13 December. The last sprint ends on 10 December, and 11 to 13
 Not planned for Phase 3 unless there is time: #9 account and data deletion, #10 filter the review queue.
 
 Every issue is worked on in small pull requests. A pull request that finishes a story says "Closes #N", and the steps before it say "Part of #N". Work is committed on the day it is done.
+## Sprint 5 review (24 to 28 November)
+
+Goal: build the core of the AI pipeline (OCR, checklist check, blurry scan detection, LLM extraction).
+
+Done:
+- Tesseract with English and German language data is installed in the backend image (#39, #40)
+- OCR module that reads text and a confidence value from PNG, JPG and PDF files (#41)
+- CI installs Tesseract and runs the OCR tests
+
+Not done and moved to Sprint 7: #2 document checklist check, #5 grade extraction, #6 blurry scan detection.
+
+## Sprint 5 retrospective
+
+What went well:
+- The OCR module is small and tested with synthetic documents only
+- CI runs the OCR tests for real, with Tesseract installed
+
+What did not go well:
+- The Dockerfile change was missing from the first pull request, so a second pull request was needed
+- Ruff removed imports that were not used yet, which caused extra fixes
+- Little free disk space on the development machine slowed down Docker builds
+
+What we change:
+- Check `git log` after each commit and before opening a pull request
+- Keep Docker data on a drive with more free space
+
+## Sprint 6 (29 November to 7 December)
+
+No pull requests were merged. The planned knowledge base work moved to Sprint 7.
