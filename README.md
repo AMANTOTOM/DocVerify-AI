@@ -6,7 +6,7 @@ DocVerify AI is a web application for checking application documents for German 
 
 - Phase 1 (product definition): done, see the `docs` folder
 - Phase 2 (core application, Docker, CI, agile process): done
-- Phase 3 (AI extraction and validation): planned
+- Phase 3 (AI features): in progress, OCR is done
 
 ## Tech stack
 
@@ -130,6 +130,22 @@ The checks must be green before a pull request can be merged.
     .github/workflows/   CI pipeline
     docker-compose.yml   All services (backend, frontend, MongoDB, Qdrant)
     .env.example         Names of the required settings
+
+## Phase 3: AI features (status)
+
+Working now:
+
+- OCR: text and a confidence value are read from PNG, JPG and PDF files with Tesseract (English and German). Tesseract is installed in the backend Docker image, and the OCR tests run in CI.
+
+Documented:
+
+- Knowledge base source texts in the `knowledge/` folder: grade conversion rules and required documents. All examples are synthetic.
+
+Planned next:
+
+- Extracting fields (name, degree, grade, date) from the OCR text with a local LLM (Ollama)
+- Searching the knowledge base with Qdrant and checking an application against it, with a source for every result
+- Reviewer view with the AI result, the confidence and the source, where the reviewer can confirm or override
 
 ## Documentation
 
