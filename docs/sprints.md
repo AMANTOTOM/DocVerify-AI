@@ -144,3 +144,43 @@ What we change:
 ## Sprint 6 (29 November to 7 December)
 
 No pull requests were merged. The planned knowledge base work moved to Sprint 7.
+
+## Sprint 7 review (8 to 13 December)
+
+Goal: bring the AI pipeline to a working state (OCR, checklist check, extraction, knowledge base check, reviewer view).
+
+Done:
+- Knowledge base source texts: grade conversion rules and required documents (`knowledge/`)
+- README with the Phase 3 status
+- Sprint documentation for Phase 3
+
+Not done and listed as next steps: #2 document checklist check, #5 LLM extraction with Ollama, #6 blurry scan detection, #4 knowledge base search with Qdrant, #12, #13 and #14 reviewer view with confirm or override.
+
+Out of scope for Phase 3: #3, #16, #17, #18, #9, #10.
+
+## Sprint 7 retrospective
+
+What went well:
+- Every change went through a pull request with green checks
+- The knowledge base texts use synthetic examples only and give a source for each rule
+
+What did not go well:
+- Too much of the AI work was left for the last sprint
+- The sprint plan was larger than what could be built in the time
+
+What we change:
+- Build one small working slice first and add features after it works
+- Keep sprint goals small enough to finish and review inside the sprint
+
+## Phase 3 contribution log
+
+| PR | Change | Merged |
+| --- | --- | --- |
+| #37 | Add Phase 3 sprint plan | 2026-11-22 |
+| #38 | Update Phase 3 sprint plan | 2026-11-24 |
+| #39 | Install Tesseract in the backend image | 2026-11-24 |
+| #40 | Install Tesseract with English and German data in the backend image | 2026-11-25 |
+| #41 | Add OCR for images and PDFs | 2026-11-29 |
+| #42 | Add Sprint 5 review and retrospective | 2026-12-13 |
+| #43 | Docs/knowledge base | 2026-12-13 |
+| #44 | Add Phase 3 status to the README | 2026-12-13 |
