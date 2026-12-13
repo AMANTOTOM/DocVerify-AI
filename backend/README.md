@@ -1,4 +1,3 @@
-   # Backend
+# Backend
 
-   This folder will hold the DocVerify AI backend (FastAPI).
-   It will provide the API for user login, document upload and review.
+FastAPI application for DocVerify AI: login and roles, document upload, review and administration, plus the OCR module (`ocr.py`). The tests are in the `test_*.py` files. See the main README for setup and the API endpoints.

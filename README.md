@@ -133,9 +133,9 @@ The checks must be green before a pull request can be merged.
 
 ## Phase 3: AI features (status)
 
-Working now:
+-Implemented:
 
-- OCR: text and a confidence value are read from PNG, JPG and PDF files with Tesseract (English and German). Tesseract is installed in the backend Docker image, and the OCR tests run in CI.
+- OCR module: text and a confidence value can be read from PNG, JPG and PDF files with Tesseract (English and German). Tesseract is installed in the backend Docker image, and the OCR tests run in CI. The module is not connected to the upload yet; that is the first next step.
 
 Documented:
 
