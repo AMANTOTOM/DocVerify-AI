@@ -37,6 +37,19 @@ def get_own_application(application_id: str, user: dict):
         raise HTTPException(status_code=404, detail="Application not found")
     return application
 
+def run_ocr(content: bytes, filename: str) -> dict:
+    """Read the text of an upload. A failed OCR never blocks the upload."""
+    try:
+        from ocr import read_document
+
+        result = read_document(content, filename)
+    except Exception:# noqa: BLE001 - any OCR problem must not block the upload
+        return {"ocr_status": "failed", "ocr_text": "", "ocr_confidence": None}
+    return {
+        "ocr_status": "done",
+        "ocr_text": result.text,
+        "ocr_confidence": round(result.confidence, 1),
+    }
 
 @router.post("/applications", status_code=201)
 def create_application(user: Applicant):
@@ -75,6 +88,7 @@ async def upload_documents(
     for filename, content_type, extension, content in checked:
         stored_name = f"{uuid.uuid4()}{extension}"
         (UPLOAD_DIR / stored_name).write_bytes(content)
+        ocr = run_ocr(content, stored_name)
         result = documents.insert_one(
             {
                 "application_id": str(application["_id"]),
@@ -87,6 +101,7 @@ async def upload_documents(
                 "size": len(content),
                 "status": "Submitted",
                 "uploaded_at": datetime.now(UTC),
+                **ocr,
             }
         )
         saved.append({"id": str(result.inserted_id), "filename": filename, "status": "Submitted"})
