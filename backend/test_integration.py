@@ -102,3 +102,37 @@ def test_admin_changes_role_but_not_own():
     finally:
         for email in (admin_email, user_email):
             users.delete_one({"email": email})
+
+
+def test_upload_still_works_when_ocr_fails():
+    email, applicant = make_user("applicant")
+    try:
+        application_id = client.post("/applications", headers=applicant).json()["id"]
+        response = upload(applicant, application_id)
+        assert response.status_code == 201
+        stored = documents.find_one({"owner": email})
+        assert stored["ocr_status"] == "failed"
+        assert stored["ocr_text"] == ""
+    finally:
+        users.delete_one({"email": email})
+        applications.delete_many({"owner": email})
+        documents.delete_many({"owner": email})
+
+
+def test_upload_stores_the_ocr_result(monkeypatch):
+    ocr = pytest.importorskip("ocr")
+    monkeypatch.setattr(
+        ocr, "read_document", lambda data, filename: ocr.OcrResult(text="Hello", confidence=91.46)
+    )
+    email, applicant = make_user("applicant")
+    try:
+        application_id = client.post("/applications", headers=applicant).json()["id"]
+        upload(applicant, application_id)
+        stored = documents.find_one({"owner": email})
+        assert stored["ocr_status"] == "done"
+        assert stored["ocr_text"] == "Hello"
+        assert stored["ocr_confidence"] == 91.5
+    finally:
+        users.delete_one({"email": email})
+        applications.delete_many({"owner": email})
+        documents.delete_many({"owner": email})
