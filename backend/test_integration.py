@@ -136,3 +136,23 @@ def test_upload_stores_the_ocr_result(monkeypatch):
         users.delete_one({"email": email})
         applications.delete_many({"owner": email})
         documents.delete_many({"owner": email})
+
+def test_analysis_result_is_saved_with_the_document(monkeypatch):
+    import analysis
+
+    monkeypatch.setattr(
+        analysis,
+        "run_prompt",
+        lambda name, **values: {"type": "cv", "confidence": 0.8, "name": "Anna"},
+    )
+    inserted = documents.insert_one(
+        {"owner": "analysis-test@example.com", "ocr_status": "done", "ocr_text": "Anna CV"}
+    )
+    try:
+        analysis.analyze_document(str(inserted.inserted_id))
+        stored = documents.find_one({"_id": inserted.inserted_id})
+        assert stored["ai_status"] == "done"
+        assert stored["ai_result"]["type"] == "cv"
+        assert stored["ai_result"]["fields"]["name"] == "Anna"
+    finally:
+        documents.delete_one({"_id": inserted.inserted_id})
