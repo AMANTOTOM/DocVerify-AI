@@ -5,8 +5,16 @@ from typing import Annotated
 
 from bson import ObjectId
 from bson.errors import InvalidId
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
-
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    UploadFile,
+)
+from analysis import analyze_document
 from auth import require_role
 from database import applications, documents
 
@@ -65,6 +73,7 @@ async def upload_documents(
     user: Applicant,
     document_type: Annotated[str, Form()],
     files: Annotated[list[UploadFile], File()],
+    background: BackgroundTasks,
     notes: Annotated[str, Form()] = "",
 ):
     application = get_own_application(application_id, user)
@@ -101,9 +110,11 @@ async def upload_documents(
                 "size": len(content),
                 "status": "Submitted",
                 "uploaded_at": datetime.now(UTC),
+                "ai_status": "pending",
                 **ocr,
             }
         )
+        background.add_task(analyze_document, str(result.inserted_id))
         saved.append({"id": str(result.inserted_id), "filename": filename, "status": "Submitted"})
     return saved
 
