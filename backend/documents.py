@@ -14,6 +14,7 @@ from fastapi import (
     HTTPException,
     UploadFile,
 )
+
 from analysis import analyze_document
 from auth import require_role
 from database import applications, documents
