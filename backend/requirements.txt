@@ -9,4 +9,4 @@
    pytesseract
    pillow
    pypdfium2
-   
+   qdrant-client
