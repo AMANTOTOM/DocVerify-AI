@@ -51,8 +51,8 @@ jobs:
         run: ruff check .
 
       - name: Unit tests
-        run: pytest test_main.py test_unit.py -v
-
+        run: pytest test_main.py test_unit.py test_llm.py -v
+        
       - name: Integration tests
         run: pytest test_integration.py -v
 
