@@ -145,6 +145,7 @@ def test_analysis_result_is_saved_with_the_document(monkeypatch):
         "run_prompt",
         lambda name, **values: {"type": "cv", "confidence": 0.8, "name": "Anna"},
     )
+    monkeypatch.setattr(analysis, "search_knowledge", lambda query, limit=3: [])
     inserted = documents.insert_one(
         {"owner": "analysis-test@example.com", "ocr_status": "done", "ocr_text": "Anna CV"}
     )
@@ -154,5 +155,6 @@ def test_analysis_result_is_saved_with_the_document(monkeypatch):
         assert stored["ai_status"] == "done"
         assert stored["ai_result"]["type"] == "cv"
         assert stored["ai_result"]["fields"]["name"] == "Anna"
+        assert stored["ai_result"]["verification"]["status"] == "needs_review"
     finally:
         documents.delete_one({"_id": inserted.inserted_id})
