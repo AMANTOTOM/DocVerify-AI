@@ -1,7 +1,7 @@
 """Run the AI steps on an uploaded document: classify it, extract its fields, verify it."""
 
 import json
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 from bson import ObjectId
 
@@ -21,6 +21,7 @@ FIELDS = [
     "name",
     "institution",
     "date",
+    "valid_until",
     "grade",
     "max_grade",
     "min_pass_grade",
@@ -45,14 +46,14 @@ def _scalar(value):
     return value if value is None or isinstance(value, (str, int, float)) else None
 
 
-def analyze_text(text: str) -> dict:
+def analyze_text(text: str, extract_prompt: str = "extract.v1") -> dict:
     """Classify the text and extract its fields. Raises LLMError if the model fails."""
     text = text[:MAX_TEXT]
     classified = run_prompt("classify.v1", text=text)
     document_type = classified.get("type")
     if document_type not in TYPES:
         document_type = "other"
-    extracted = run_prompt("extract.v1", type=document_type, text=text)
+    extracted = run_prompt(extract_prompt, type=document_type, text=text)
     return {
         "type": document_type,
         "confidence": _confidence(classified.get("confidence")),
@@ -60,14 +61,53 @@ def analyze_text(text: str) -> dict:
     }
 
 
-def _find_rules(document_type: str, fields: dict) -> list[dict]:
+DATE_FORMATS = ("%d %B %Y", "%Y-%m-%d", "%d.%m.%Y", "%B %d, %Y")
+
+
+def _parse_date(value) -> date | None:
+    if not isinstance(value, str):
+        return None
+    for date_format in DATE_FORMATS:
+        try:
+            return datetime.strptime(value.strip(), date_format).date()
+        except ValueError:
+            continue
+    return None
+
+
+def date_checks(document_type: str, fields: dict, today: str) -> list[str]:
+    """Facts about the dates, computed in code because a small model is weak at date maths."""
+    now = date.fromisoformat(today)
+    issued = _parse_date(fields.get("date"))
+    expires = _parse_date(fields.get("valid_until"))
+    facts = []
+    if expires:
+        word = "after" if expires > now else "before"
+        state = "valid" if expires > now else "expired"
+        facts.append(f"The expiry date {expires.isoformat()} is {word} today ({today}). The document is {state}.")
+    if issued and issued > now:
+        facts.append(f"The issue date {issued.isoformat()} is after today ({today}).")
+    elif issued and document_type == "language_certificate":
+        days = (now - issued).days
+        state = "too old" if days > 730 else "still valid"
+        facts.append(f"The certificate was issued {days} days ago. Two years are 730 days. It is {state}.")
+    if issued and expires and expires < issued:
+        facts.append("The expiry date is before the issue date.")
+    return facts
+
+
+def _find_rules(document_type: str, fields: dict, top_k: int = 2) -> list[dict]:
     """Retrieve the knowledge chunks that apply to this document."""
-    queries = [f"Rules for a {document_type.replace('_', ' ')} document"]
+    name = document_type.replace("_", " ")
+    queries = [
+        f"Rules for a {name} document",
+        f"Validity and consistency rules for a {name}",
+    ]
     if fields.get("grade") is not None:
         queries.append("How to convert a grade to the German scale")
     chunks, seen = [], set()
     for query in queries:
-        for chunk in search_knowledge(query, limit=2):
+        for chunk in search_knowledge(query, limit=top_k):
             key = (chunk["source"], chunk["heading"])
             if key not in seen:
                 seen.add(key)
@@ -86,18 +126,34 @@ def _match_source(source, known: set[str]) -> str | None:
     return None
 
 
-def verify(document_type: str, fields: dict, ocr_confidence: float | None) -> dict:
+def verify(
+    document_type: str,
+    fields: dict,
+    ocr_confidence: float | None,
+    *,
+    verify_prompt: str = "verify.v1",
+    top_k: int = 2,
+    today: str | None = None,
+    computed_checks: bool = False,
+) -> dict:
     """Check the fields against the retrieved rules. Every finding must cite a source."""
-    chunks = _find_rules(document_type, fields)
+    chunks = _find_rules(document_type, fields, top_k)
     context = "\n\n".join(f"[{c['source']} / {c['heading']}]\n{c['text']}" for c in chunks)
-    answer = run_prompt(
-        "verify.v1",
-        fields=json.dumps({"document_type": document_type, **fields}),
-        context=context,
-    )
     known = {f"{c['source']} / {c['heading']}" for c in chunks}
+    checked_fields = {
+        "document_type": document_type,
+        "today": today or date.today().isoformat(),
+        **fields,
+    }
+    if computed_checks:
+        facts = date_checks(document_type, fields, checked_fields["today"])
+        if facts:
+            context += "\n\n[computed-checks / Dates]\n" + "\n".join(facts)
+            known.add("computed-checks / Dates")
+    answer = run_prompt(verify_prompt, fields=json.dumps(checked_fields), context=context)
     findings = []
-    for finding in answer.get("findings") or []:
+    raw_findings = answer.get("findings") or []
+    for finding in raw_findings:
         if not isinstance(finding, dict) or not finding.get("statement"):
             continue
         source = _match_source(finding.get("source"), known)
@@ -113,6 +169,7 @@ def verify(document_type: str, fields: dict, ocr_confidence: float | None) -> di
         "confidence": _confidence(answer.get("confidence")),
         "findings": findings,
         "sources": sorted(known),
+        "dropped": len(raw_findings) - len(findings),
     }
 
 
