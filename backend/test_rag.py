@@ -32,6 +32,10 @@ def test_the_knowledge_files_give_chunks():
     assert {chunk["source"] for chunk in chunks} == {
         "grade-conversion.md",
         "document-requirements.md",
+        "validity-rules.md",
+        "recognized-institutions.md",
+        "language-requirements.md",
+        "document-templates.md",
     }
 
 

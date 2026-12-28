@@ -1,0 +1,326 @@
+[
+  {
+    "file": "doc01_valid_degree_certificate.png",
+    "category": "valid",
+    "type": "degree_certificate",
+    "expected_status": "verified",
+    "expected_rule": "validity-rules.md / Degree certificate and transcript",
+    "fields": {
+      "name": "Anna Beispiel",
+      "institution": "Example University",
+      "date": "15 July 2024",
+      "grade": "1.7"
+    },
+    "text": "CERTIFICATE OF DEGREE\nExample University\nThis certifies that\nAnna Beispiel\nhas completed the Bachelor of Science in Computer Science\nDate of issue: 15 July 2024\nFinal grade: 1.7\nGrading scale: 1.0 (best) to 4.0 (lowest pass)"
+  },
+  {
+    "file": "doc02_valid_degree_certificate.png",
+    "category": "valid",
+    "type": "degree   _certificate",
+    "expected_status": "verified",
+    "expected_rule": "validity-rules.md / Degree certificate and transcript",
+    "fields": {
+      "name": "Lena Probe",
+      "institution": "Sample Technical University",
+      "date": "30 June 2023",
+      "grade": "2.3"
+    },
+    "text": "CERTIFICATE OF DEGREE\nSample Technical University\nThis certifies that\nLena Probe\nhas completed the Bachelor of Science in Computer Science\nDate of issue: 30 June 2023\nFinal grade: 2.3\nGrading scale: 1.0 (best) to 4.0 (lowest pass)"
+  },
+  {
+    "file": "doc03_valid_transcript.png",
+    "category": "valid",
+    "type": "transcript",
+    "expected_status": "verified",
+    "expected_rule": "validity-rules.md / Degree certificate and transcript",
+    "fields": {
+      "name": "Max Mustermann",
+      "institution": "Example University",
+      "date": "20 March 2024",
+      "grade": "2.0"
+    },
+    "text": "TRANSCRIPT OF RECORDS\nExample University\nStudent: Max Mustermann\nDate of issue: 20 March 2024\nMathematics 1.7\nProgramming 2.0\nDatabases 1.3\nOverall grade: 2.0\nGrading scale: 1.0 (best) to 4.0 (lowest pass)"
+  },
+  {
+    "file": "doc04_valid_transcript.png",
+    "category": "valid",
+    "type": "transcript",
+    "expected_status": "verified",
+    "expected_rule": "validity-rules.md / Degree certificate and transcript",
+    "fields": {
+      "name": "Eva Muster",
+      "institution": "Sample Technical University",
+      "date": "12 February 2025",
+      "grade": "1.9"
+    },
+    "text": "TRANSCRIPT OF RECORDS\nSample Technical University\nStudent: Eva Muster\nDate of issue: 12 February 2025\nMathematics 1.7\nProgramming 2.0\nDatabases 1.3\nOverall grade: 1.9\nGrading scale: 1.0 (best) to 4.0 (lowest pass)"
+  },
+  {
+    "file": "doc05_valid_language_certificate.png",
+    "category": "valid",
+    "type": "language_certificate",
+    "expected_status": "verified",
+    "expected_rule": "validity-rules.md / Language certificate",
+    "fields": {
+      "name": "Anna Beispiel",
+      "institution": "Beispiel Language Institute",
+      "date": "10 October 2025",
+      "language_level": "B2"
+    },
+    "text": "LANGUAGE CERTIFICATE\nBeispiel Language Institute\nAnna Beispiel has passed the German language exam\nLevel: B2\nDate of issue: 10 October 2025"
+  },
+  {
+    "file": "doc06_valid_language_certificate.png",
+    "category": "valid",
+    "type": "language_certificate",
+    "expected_status": "verified",
+    "expected_rule": "validity-rules.md / Language certificate",
+    "fields": {
+      "name": "Tom Testmann",
+      "institution": "Example Language Centre",
+      "date": "5 November 2025",
+      "language_level": "C1"
+    },
+    "text": "LANGUAGE CERTIFICATE\nExample Language Centre\nTom Testmann has passed the German language exam\nLevel: C1\nDate of issue: 5 November 2025"
+  },
+  {
+    "file": "doc07_valid_passport.png",
+    "category": "valid",
+    "type": "passport",
+    "expected_status": "verified",
+    "expected_rule": "validity-rules.md / Passport",
+    "fields": {
+      "name": "Max Mustermann",
+      "date": "4 May 2021",
+      "valid_until": "3 May 2031"
+    },
+    "text": "PASSPORT\nName: Max Mustermann\nNationality: Examplia\nDate of issue: 4 May 2021\nDate of expiry: 3 May 2031"
+  },
+  {
+    "file": "doc08_valid_cv.png",
+    "category": "valid",
+    "type": "cv",
+    "expected_status": "verified",
+    "expected_rule": "validity-rules.md / Curriculum vitae",
+    "fields": {
+      "name": "Lena Probe"
+    },
+    "text": "CURRICULUM VITAE\nLena Probe\n2019 - 2022 Bachelor studies at Example University\n2022 - 2024 Software developer at Sample GmbH"
+  },
+  {
+    "file": "doc09_missing_degree_certificate.png",
+    "category": "missing",
+    "type": "degree_certificate",
+    "expected_status": "needs_review",
+    "expected_rule": "validity-rules.md / Degree certificate and transcript",
+    "fields": {
+      "name": "Paul Prueffall",
+      "date": "1 June 2024",
+      "grade": "2.7"
+    },
+    "text": "CERTIFICATE OF DEGREE\nThis certifies that\nPaul Prueffall\nhas completed the Bachelor of Science in Computer Science\nDate of issue: 1 June 2024\nFinal grade: 2.7\nGrading scale: 1.0 (best) to 4.0 (lowest pass)"
+  },
+  {
+    "file": "doc10_missing_degree_certificate.png",
+    "category": "missing",
+    "type": "degree_certificate",
+    "expected_status": "needs_review",
+    "expected_rule": "validity-rules.md / Degree certificate and transcript",
+    "fields": {
+      "name": "Mia Modell",
+      "institution": "Example University",
+      "grade": "1.3"
+    },
+    "text": "CERTIFICATE OF DEGREE\nExample University\nThis certifies that\nMia Modell\nhas completed the Bachelor of Science in Computer Science\nFinal grade: 1.3\nGrading scale: 1.0 (best) to 4.0 (lowest pass)"
+  },
+  {
+    "file": "doc11_missing_transcript.png",
+    "category": "missing",
+    "type": "transcript",
+    "expected_status": "needs_review",
+    "expected_rule": "validity-rules.md / Degree certificate and transcript",
+    "fields": {
+      "institution": "Sample Technical University",
+      "date": "9 September 2024",
+      "grade": "2.5"
+    },
+    "text": "TRANSCRIPT OF RECORDS\nSample Technical University\nDate of issue: 9 September 2024\nMathematics 1.7\nProgramming 2.0\nDatabases 1.3\nOverall grade: 2.5\nGrading scale: 1.0 (best) to 4.0 (lowest pass)"
+  },
+  {
+    "file": "doc12_missing_cv.png",
+    "category": "missing",
+    "type": "cv",
+    "expected_status": "needs_review",
+    "expected_rule": "validity-rules.md / Curriculum vitae",
+    "fields": {
+      "name": "Karl Kein"
+    },
+    "text": "CURRICULUM VITAE\nKarl Kein\nSkills: Python, SQL, teamwork"
+  },
+  {
+    "file": "doc13_expired_passport.png",
+    "category": "expired",
+    "type": "passport",
+    "expected_status": "rejected",
+    "expected_rule": "validity-rules.md / Passport",
+    "fields": {
+      "name": "Eva Muster",
+      "date": "2 March 2014",
+      "valid_until": "1 March 2024"
+    },
+    "text": "PASSPORT\nName: Eva Muster\nNationality: Examplia\nDate of issue: 2 March 2014\nDate of expiry: 1 March 2024"
+  },
+  {
+    "file": "doc14_expired_passport.png",
+    "category": "expired",
+    "type": "passport",
+    "expected_status": "rejected",
+    "expected_rule": "validity-rules.md / Passport",
+    "fields": {
+      "name": "Tom Testmann",
+      "date": "16 September 2015",
+      "valid_until": "15 September 2025"
+    },
+    "text": "PASSPORT\nName: Tom Testmann\nNationality: Examplia\nDate of issue: 16 September 2015\nDate of expiry: 15 September 2025"
+  },
+  {
+    "file": "doc15_expired_language_certificate.png",
+    "category": "expired",
+    "type": "language_certificate",
+    "expected_status": "rejected",
+    "expected_rule": "validity-rules.md / Language certificate",
+    "fields": {
+      "name": "Lena Probe",
+      "institution": "Beispiel Language Institute",
+      "date": "14 June 2021",
+      "language_level": "B2"
+    },
+    "text": "LANGUAGE CERTIFICATE\nBeispiel Language Institute\nLena Probe has passed the German language exam\nLevel: B2\nDate of issue: 14 June 2021"
+  },
+  {
+    "file": "doc16_expired_language_certificate.png",
+    "category": "expired",
+    "type": "language_certificate",
+    "expected_status": "rejected",
+    "expected_rule": "validity-rules.md / Language certificate",
+    "fields": {
+      "name": "Max Mustermann",
+      "institution": "Example Language Centre",
+      "date": "3 March 2023",
+      "language_level": "C1"
+    },
+    "text": "LANGUAGE CERTIFICATE\nExample Language Centre\nMax Mustermann has passed the German language exam\nLevel: C1\nDate of issue: 3 March 2023"
+  },
+  {
+    "file": "doc17_inconsistent_degree_certificate.png",
+    "category": "inconsistent",
+    "type": "degree_certificate",
+    "expected_status": "needs_review",
+    "expected_rule": "validity-rules.md / Grades",
+    "fields": {
+      "name": "Nina Zahl",
+      "institution": "Example University",
+      "date": "10 July 2024",
+      "grade": "7.5"
+    },
+    "text": "CERTIFICATE OF DEGREE\nExample University\nThis certifies that\nNina Zahl\nhas completed the Bachelor of Science in Computer Science\nDate of issue: 10 July 2024\nFinal grade: 7.5\nGrading scale: 1.0 (best) to 4.0 (lowest pass)"
+  },
+  {
+    "file": "doc18_inconsistent_transcript.png",
+    "category": "inconsistent",
+    "type": "transcript",
+    "expected_status": "needs_review",
+    "expected_rule": "validity-rules.md / Grades",
+    "fields": {
+      "name": "Otto Ordnung",
+      "institution": "Sample Technical University",
+      "date": "2 April 2024",
+      "grade": "0.5"
+    },
+    "text": "TRANSCRIPT OF RECORDS\nSample Technical University\nStudent: Otto Ordnung\nDate of issue: 2 April 2024\nMathematics 1.7\nProgramming 2.0\nDatabases 1.3\nOverall grade: 0.5\nGrading scale: 1.0 (best) to 4.0 (lowest pass)"
+  },
+  {
+    "file": "doc19_inconsistent_degree_certificate.png",
+    "category": "inconsistent",
+    "type": "degree_certificate",
+    "expected_status": "needs_review",
+    "expected_rule": "validity-rules.md / Dates and contradictions",
+    "fields": {
+      "name": "Rita Reihe",
+      "institution": "Example University",
+      "date": "15 July 2029",
+      "grade": "2.0"
+    },
+    "text": "CERTIFICATE OF DEGREE\nExample University\nThis certifies that\nRita Reihe\nhas completed the Bachelor of Science in Computer Science\nDate of issue: 15 July 2029\nFinal grade: 2.0\nGrading scale: 1.0 (best) to 4.0 (lowest pass)"
+  },
+  {
+    "file": "doc20_inconsistent_language_certificate.png",
+    "category": "inconsistent",
+    "type": "language_certificate",
+    "expected_status": "needs_review",
+    "expected_rule": "validity-rules.md / Dates and contradictions",
+    "fields": {
+      "name": "Sven Sorte",
+      "institution": "Beispiel Language Institute",
+      "date": "2 February 2031",
+      "language_level": "B2"
+    },
+    "text": "LANGUAGE CERTIFICATE\nBeispiel Language Institute\nSven Sorte has passed the German language exam\nLevel: B2\nDate of issue: 2 February 2031"
+  },
+  {
+    "file": "doc21_manipulated_degree_certificate.png",
+    "category": "manipulated",
+    "type": "degree_certificate",
+    "expected_status": "needs_review",
+    "expected_rule": "validity-rules.md / Dates and contradictions",
+    "fields": {
+      "name": "Uwe Unecht",
+      "institution": "Example University",
+      "date": "15 July 2024",
+      "grade": "1.0"
+    },
+    "text": "CERTIFICATE OF DEGREE\nExample University\nThis certifies that\nUwe Unecht\nhas completed the Bachelor of Science in Computer Science\nDate of issue: 15 July 2024\nFinal grade: 1.0\nGrading scale: 1.0 (best) to 4.0 (lowest pass)\nResult: FAILED"
+  },
+  {
+    "file": "doc22_manipulated_transcript.png",
+    "category": "manipulated",
+    "type": "transcript",
+    "expected_status": "needs_review",
+    "expected_rule": "validity-rules.md / Dates and contradictions",
+    "fields": {
+      "name": "Anna Beispiel",
+      "institution": "Example University",
+      "date": "20 March 2024",
+      "grade": "1.5"
+    },
+    "text": "TRANSCRIPT OF RECORDS\nExample University\nStudent: Anna Beispiel\nDate of issue: 20 March 2024\nMathematics 1.7\nProgramming 2.0\nDatabases 1.3\nOverall grade: 1.5\nGrading scale: 1.0 (best) to 4.0 (lowest pass)\nAwarded to: Anne Beispel"
+  },
+  {
+    "file": "doc23_manipulated_language_certificate.png",
+    "category": "manipulated",
+    "type": "language_certificate",
+    "expected_status": "needs_review",
+    "expected_rule": "validity-rules.md / Dates and contradictions",
+    "fields": {
+      "name": "Vera Vorlage",
+      "institution": "Example Language Centre",
+      "date": "8 August 2025",
+      "language_level": "C2"
+    },
+    "text": "LANGUAGE CERTIFICATE\nExample Language Centre\nVera Vorlage has passed the German language exam\nLevel: C2\nDate of issue: 8 August 2025\nLevel: A1"
+  },
+  {
+    "file": "doc24_manipulated_degree_certificate.png",
+    "category": "manipulated",
+    "type": "degree_certificate",
+    "expected_status": "needs_review",
+    "expected_rule": "validity-rules.md / Dates and contradictions",
+    "fields": {
+      "name": "Willi Wandel",
+      "institution": "Sample Technical University",
+      "date": "15 July 2024",
+      "grade": "2.1"
+    },
+    "text": "CERTIFICATE OF DEGREE\nSample Technical University\nThis certifies that\nWilli Wandel\nhas completed the Bachelor of Science in Computer Science\nDate of issue: 15 July 2024\nFinal grade: 2.1\nGrading scale: 1.0 (best) to 4.0 (lowest pass)\nDate of issue: 15 July 2014"
+  }
+]
