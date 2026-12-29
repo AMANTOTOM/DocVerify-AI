@@ -93,3 +93,25 @@ def test_computed_facts_can_be_cited(monkeypatch):
     )
     assert result["status"] == "rejected"
     assert result["findings"][0]["source"] == "computed-checks / Dates"
+
+
+def test_enforced_date_rule_overrules_the_model(monkeypatch):
+    answer = {"status": "needs_review", "confidence": 0.5,
+              "findings": [{"statement": "x", "source": "validity-rules.md / Passport"}]}
+    prepare(monkeypatch, answer)
+    result = analysis.verify(
+        "passport", {"valid_until": "1 March 2024"}, 90.0,
+        computed_checks=True, enforce_dates=True, today="2026-12-25",
+    )
+    assert result["status"] == "rejected"
+    assert result["findings"][-1]["source"] == "computed-checks / Dates"
+
+
+def test_date_rule_is_off_by_default(monkeypatch):
+    answer = {"status": "needs_review", "confidence": 0.5,
+              "findings": [{"statement": "x", "source": "validity-rules.md / Passport"}]}
+    prepare(monkeypatch, answer)
+    result = analysis.verify(
+        "passport", {"valid_until": "1 March 2024"}, 90.0, computed_checks=True, today="2026-12-25"
+    )
+    assert result["status"] == "needs_review"
