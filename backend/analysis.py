@@ -164,7 +164,7 @@ def verify(
     status = answer.get("status")
     if status not in STATUSES or not findings:
         status = "needs_review"
-    hard = [f for f in facts if f.endswith("The document is expired.") or f.endswith("It is too old.")]
+    hard = [f for f in facts if f.endswith(("The document is expired.", "It is too old."))]
     if enforce_dates and hard:
         # An expired document or an old language certificate is proven by the code, so the model cannot overrule it.
         status = "rejected"
