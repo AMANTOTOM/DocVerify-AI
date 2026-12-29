@@ -135,6 +135,7 @@ def verify(
     top_k: int = 2,
     today: str | None = None,
     computed_checks: bool = False,
+    enforce_dates: bool = False,
 ) -> dict:
     """Check the fields against the retrieved rules. Every finding must cite a source."""
     chunks = _find_rules(document_type, fields, top_k)
@@ -145,6 +146,7 @@ def verify(
         "today": today or date.today().isoformat(),
         **fields,
     }
+    facts = []
     if computed_checks:
         facts = date_checks(document_type, fields, checked_fields["today"])
         if facts:
@@ -162,6 +164,12 @@ def verify(
     status = answer.get("status")
     if status not in STATUSES or not findings:
         status = "needs_review"
+    hard = [f for f in facts if f.endswith("The document is expired.") or f.endswith("It is too old.")]
+    if enforce_dates and hard:
+        # An expired document or an old language certificate is proven by the code, so the model cannot overrule it.
+        status = "rejected"
+        if not any(item["source"] == "computed-checks / Dates" for item in findings):
+            findings.append({"statement": hard[0], "source": "computed-checks / Dates"})    
     if status == "verified" and (ocr_confidence is None or ocr_confidence < MIN_OCR_CONFIDENCE):
         status = "needs_review"
     return {

@@ -32,6 +32,8 @@ CONFIGS = {
     "C": {"name": "C: few-shot + checklist, top-k 4", "extract": "extract.v2", "verify": "verify.v2", "top_k": 4},
     "D": {"name": "D: C + date facts computed in code", "extract": "extract.v2", "verify": "verify.v2",
           "top_k": 4, "computed": True},
+    "E": {"name": "E: D + expiry rules enforced by the code", "extract": "extract.v2", "verify": "verify.v2",
+          "top_k": 4, "computed": True, "enforce": True},
 }
 
 
@@ -71,6 +73,7 @@ def run_document(doc, config, use_ocr):
             top_k=config["top_k"],
             today=TODAY,
             computed_checks=config.get("computed", False),
+            enforce_dates=config.get("enforce", False),
         )
     except LLMError as problem:
         error = str(problem)[:120]
