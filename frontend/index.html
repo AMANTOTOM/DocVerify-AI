@@ -9,6 +9,12 @@
     input, select, button { margin: 0.25rem 0; padding: 0.4rem; }
     .error { color: #b00020; }
     .hidden { display: none; }
+    .ok { color: #14532d; }
+    .hint { color: #555; font-size: 0.9rem; margin: 0.25rem 0 0.5rem; }
+    .banner { padding: 0.6rem 0.9rem; border-radius: 6px; margin-bottom: 1rem; border-left: 6px solid; }
+    .role-applicant { background: #e3f0fd; border-color: #1565c0; color: #0d3c6e; }
+    .role-reviewer { background: #e1f4e4; border-color: #2e7d32; color: #14532d; }
+    .role-admin { background: #efe4f8; border-color: #6a1b9a; color: #4a148c; }
     .ai { background: #f6f6f6; border-left: 4px solid #888; padding: 0.5rem; margin: 0.25rem 0 0.75rem; }
     .badge { padding: 0.1rem 0.5rem; border-radius: 4px; font-weight: bold; }
     .verified { background: #d7f0dc; color: #14532d; }
@@ -22,11 +28,14 @@
 
   <section id="login-box">
     <h2>Log in or register</h2>
+    <p class="hint">New accounts are applicants. Reviewer and admin roles are set by an administrator.</p>
     <input id="email" type="email" placeholder="Email">
     <input id="password" type="password" placeholder="Password (min. 8 characters)">
     <button onclick="guard(login)">Log in</button>
     <button onclick="guard(register)">Register</button>
   </section>
+
+  <div id="role-banner" class="banner hidden"></div>
 
   <section id="user-box" class="hidden">
     <span id="who"></span>
@@ -38,6 +47,7 @@
     <button onclick="guard(createApplication)">New application</button>
     <div id="my-applications"></div>
     <h3>Upload documents</h3>
+    <p class="hint">Step 1: press New application. Step 2: choose the document type and a file. Step 3: press Upload.</p>
     <select id="application-select"></select>
     <select id="document-type">
       <option>degree certificate</option>
@@ -71,7 +81,7 @@
     function show(text, isError) {
       const box = document.getElementById("message");
       box.textContent = text;
-      box.className = isError ? "error" : "";
+      box.className = isError ? "error" : "ok";
     }
 
     async function guard(fn) {
@@ -113,6 +123,18 @@
       toggle("applicant-box", Boolean(token) && role === "applicant");
       toggle("reviewer-box", Boolean(token) && isReviewer);
       document.getElementById("who").textContent = token ? "Logged in as " + role : "";
+      const banner = document.getElementById("role-banner");
+      const views = {
+        applicant: ["Applicant view", "Upload your documents and follow their status."],
+        reviewer: ["Reviewer view", "Open an application, read the AI suggestion with its sources, then decide."],
+        admin: ["Admin view", "You can review applications. Roles are changed through the admin API."],
+      };
+      const view = views[role];
+      toggle("role-banner", Boolean(token) && Boolean(view));
+      if (token && view) {
+        banner.className = "banner role-" + role;
+        banner.innerHTML = "<b>" + esc(view[0]) + "</b> – " + esc(view[1]);
+      }
       if (token && role === "applicant") guard(loadMine);
       if (token && isReviewer) guard(loadReview);
     }
@@ -145,6 +167,9 @@
     async function createApplication() {
       await api("/applications", { method: "POST" });
       await loadMine();
+      const select = document.getElementById("application-select");
+      select.value = select.options[select.options.length - 1].value;
+      show("Application created. Now choose the document type and a file, then press Upload.");
     }
 
     async function loadMine() {
@@ -152,7 +177,7 @@
       document.getElementById("my-applications").innerHTML = applications.map((a, i) =>
         "<p><b>Application " + (i + 1) + "</b> (" + esc(a.status) + ")<ul>" +
         a.documents.map((d) => "<li>" + esc(d.document_type) + ": " + esc(d.filename) +
-          " (" + esc(d.status) + ")</li>").join("") + "</ul></p>").join("") || "No applications yet.";
+          " (" + esc(d.status) + ")</li>").join("") + "</ul></p>").join("") || "No applications yet. Press New application first.";
       document.getElementById("application-select").innerHTML = applications.map((a, i) =>
         "<option value='" + esc(a.id) + "'>Application " + (i + 1) + "</option>").join("");
     }
@@ -160,14 +185,16 @@
     async function upload() {
       const id = document.getElementById("application-select").value;
       const files = document.getElementById("files").files;
-      if (!id || files.length === 0) throw new Error("Pick an application and at least one file");
+      if (!id || files.length === 0) throw new Error("Create an application first (button New application), then choose a file.");
       const form = new FormData();
       form.append("document_type", document.getElementById("document-type").value);
       form.append("notes", document.getElementById("notes").value);
       for (const file of files) form.append("files", file);
       await api("/applications/" + id + "/documents", { method: "POST", body: form });
-      show("Uploaded");
       await loadMine();
+      document.getElementById("files").value = "";
+      document.getElementById("notes").value = "";
+      show("Uploaded. The AI check is running, the reviewer will see the result.");
     }
 
     async function loadReview() {
