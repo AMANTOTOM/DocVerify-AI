@@ -9,6 +9,11 @@
     input, select, button { margin: 0.25rem 0; padding: 0.4rem; }
     .error { color: #b00020; }
     .hidden { display: none; }
+    .ai { background: #f6f6f6; border-left: 4px solid #888; padding: 0.5rem; margin: 0.25rem 0 0.75rem; }
+    .badge { padding: 0.1rem 0.5rem; border-radius: 4px; font-weight: bold; }
+    .verified { background: #d7f0dc; color: #14532d; }
+    .needs_review { background: #fdecc8; color: #7a4b00; }
+    .rejected { background: #f8d7da; color: #7f1d1d; }
   </style>
 </head>
 <body>
@@ -180,10 +185,28 @@
         "<button onclick=\"guard(() => reviewDocument('" + docId + "','" + status + "','" + id +
         "'))\">" + label + "</button> ";
       document.getElementById("app-" + id).innerHTML = a.documents.map((d) =>
-        "<p>" + esc(d.document_type) + ": " + esc(d.filename) + " (" + esc(d.status) + ") " +
-        buttons(d.id, "Approve", "Approved") + buttons(d.id, "Reject", "Rejected") + "</p>").join("") +
+        "<div class='doc'>" + esc(d.document_type) + ": " + esc(d.filename) + " (" + esc(d.status) + ") " +
+        buttons(d.id, "Approve", "Approved") + buttons(d.id, "Reject", "Rejected") + aiBlock(d) + "</div>").join("") +
         "<button onclick=\"guard(() => setStatus('" + id + "','Approved'))\">Approve application</button> " +
         "<button onclick=\"guard(() => setStatus('" + id + "','Rejected'))\">Reject application</button>";
+    }
+
+    function aiBlock(d) {
+      if (d.ai_status === "pending") {
+        return "<div class='ai'>The AI check is running. Press Refresh in a moment.</div>";
+      }
+      if (d.ai_status !== "done") return "<div class='ai'>AI check: " + esc(d.ai_status) + "</div>";
+      const r = d.ai_result;
+      const v = r.verification;
+      const fields = Object.entries(r.fields).filter(([, value]) => value !== null)
+        .map(([name, value]) => esc(name) + ": " + esc(value)).join(", ") || "none";
+      const findings = v.findings.map((f) => "<li>" + esc(f.statement) +
+        " <i>(" + esc(f.source) + ")</i></li>").join("") || "<li>No finding with a source.</li>";
+      const ocr = d.ocr_confidence === null ? "n/a" : Math.round(d.ocr_confidence) + "%";
+      return "<div class='ai'><span class='badge " + esc(v.status) + "'>" +
+        esc(v.status.replace("_", " ")) + "</span> AI suggestion, confidence " +
+        Math.round(v.confidence * 100) + "% (the reviewer decides). Type: " + esc(r.type) +
+        ". OCR confidence: " + ocr + "<br>Extracted: " + fields + "<ul>" + findings + "</ul></div>";
     }
 
     async function reviewDocument(documentId, status, applicationId) {
