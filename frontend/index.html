@@ -302,7 +302,8 @@
     }
 
     async function reviewDocument(documentId, status, applicationId) {
-      const comment = prompt("Comment (optional)") || "";
+      const comment = (prompt("Comment (required)") || "").trim();
+      if (!comment) throw new Error("A comment is required to save a decision.");
       await api("/review/documents/" + documentId, Object.assign(jsonBody({ status, comment }), { method: "PATCH" }));
       await openApplication(applicationId);
     }
