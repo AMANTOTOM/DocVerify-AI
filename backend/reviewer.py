@@ -38,6 +38,10 @@ def document_view(d: dict) -> dict:
         "notes": d["notes"],
         "status": d["status"],
         "review_comment": d.get("review_comment", ""),
+        "ocr_status": d.get("ocr_status", "none"),
+        "ocr_confidence": d.get("ocr_confidence"),
+        "ai_status": d.get("ai_status", "none"),
+        "ai_result": d.get("ai_result"),
     }
 
 

@@ -158,3 +158,101 @@ def test_analysis_result_is_saved_with_the_document(monkeypatch):
         assert stored["ai_result"]["verification"]["status"] == "needs_review"
     finally:
         documents.delete_one({"_id": inserted.inserted_id})
+
+def test_reviewer_sees_the_ai_result():
+    applicant_email, applicant = make_user("applicant")
+    reviewer_email, reviewer = make_user("reviewer")
+    try:
+        application_id = client.post("/applications", headers=applicant).json()["id"]
+        documents.insert_one(
+            {
+                "application_id": application_id,
+                "owner": applicant_email,
+                "document_type": "cv",
+                "original_name": "cv.pdf",
+                "notes": "",
+                "status": "Submitted",
+                "ocr_status": "done",
+                "ocr_confidence": 91.5,
+                "ai_status": "done",
+                "ai_result": {
+                    "type": "cv",
+                    "confidence": 0.9,
+                    "fields": {"name": "Anna"},
+                    "verification": {
+                        "status": "needs_review",
+                        "confidence": 0.5,
+                        "findings": [],
+                        "sources": [],
+                    },
+                },
+            }
+        )
+        detail = client.get(f"/review/applications/{application_id}", headers=reviewer).json()
+        document = detail["documents"][0]
+        assert document["ai_status"] == "done"
+        assert document["ocr_confidence"] == 91.5
+        assert document["ai_result"]["verification"]["status"] == "needs_review"
+    finally:
+        for email in (applicant_email, reviewer_email):
+            users.delete_one({"email": email})
+        applications.delete_many({"owner": applicant_email})
+        documents.delete_many({"owner": applicant_email})
+
+
+def test_end_to_end_upload_ai_check_and_review(monkeypatch):
+    ocr = pytest.importorskip("ocr")
+    import analysis
+
+    monkeypatch.setattr(
+        ocr,
+        "read_document",
+        lambda data, filename: ocr.OcrResult(text="Passport of Max", confidence=88.0),
+    )
+
+    def fake_prompt(name, **values):
+        if name == "classify.v1":
+            return {"type": "passport", "confidence": 0.9}
+        if name == "extract.v1":
+            return {"name": "Max", "valid_until": "1 March 2024"}
+        return {
+            "status": "rejected",
+            "confidence": 0.8,
+            "findings": [{"statement": "Expired", "source": "validity-rules.md / Passport"}],
+        }
+
+    monkeypatch.setattr(analysis, "run_prompt", fake_prompt)
+    monkeypatch.setattr(
+        analysis,
+        "search_knowledge",
+        lambda query, limit=3: [
+            {"source": "validity-rules.md", "heading": "Passport", "text": "A passport is valid when..."}
+        ],
+    )
+    applicant_email, applicant = make_user("applicant")
+    reviewer_email, reviewer = make_user("reviewer")
+    try:
+        application_id = client.post("/applications", headers=applicant).json()["id"]
+        assert upload(applicant, application_id).status_code == 201
+
+        detail = client.get(f"/review/applications/{application_id}", headers=reviewer).json()
+        document = detail["documents"][0]
+        assert document["ocr_confidence"] == 88.0
+        assert document["ai_status"] == "done"
+        verification = document["ai_result"]["verification"]
+        assert verification["status"] == "rejected"
+        assert verification["findings"][0]["source"] == "validity-rules.md / Passport"
+
+        decision = client.patch(
+            f"/review/documents/{document['id']}",
+            headers=reviewer,
+            json={"status": "Rejected", "comment": "Passport expired"},
+        )
+        assert decision.status_code == 200
+        mine = client.get("/applications", headers=applicant).json()
+        assert mine[0]["documents"][0]["status"] == "Rejected"
+    finally:
+        for email in (applicant_email, reviewer_email):
+            users.delete_one({"email": email})
+        applications.delete_many({"owner": applicant_email})
+        documents.delete_many({"owner": applicant_email})
