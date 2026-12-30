@@ -10,9 +10,17 @@ services:
       MONGO_URL: mongodb://mongo:27017
       SECRET_KEY: ${SECRET_KEY}
       ADMIN_EMAIL: ${ADMIN_EMAIL}
-    
+      LLM_URL: ${LLM_URL:-http://host.docker.internal:11434}
+      LLM_MODEL: ${LLM_MODEL:-qwen2.5:3b}
+      EMBED_MODEL: ${EMBED_MODEL:-nomic-embed-text}
+      QDRANT_URL: http://qdrant:6333
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - uploads-data:/app/uploads
+      - ./prompts:/prompts:ro
+      - ./knowledge:/knowledge:ro
+      - ./eval:/eval
 
   mongo:
     image: mongo:7
