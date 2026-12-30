@@ -53,6 +53,8 @@
     .verified { background: #d7f0dc; color: #14532d; }
     .needs_review { background: #fdecc8; color: #7a4b00; }
     .rejected { background: #f8d7da; color: #7f1d1d; }
+    .userrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; padding: 0.4rem 0; border-bottom: 1px solid var(--line); }
+    .userrow .who { flex: 1; min-width: 180px; font-weight: 600; }
     footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top: 2rem; }
   </style>
 </head>
@@ -96,6 +98,13 @@
     <input id="notes" placeholder="Notes (optional)">
     <button class="primary" onclick="guard(upload)">Upload</button>
     </div>
+  </section>
+
+  <section id="admin-box" class="hidden">
+    <h2>User administration</h2>
+    <p class="hint">Choose a role for a user and press Save. You cannot change your own role.</p>
+    <button class="primary" onclick="guard(loadUsers)">Refresh users</button>
+    <div id="user-list"></div>
   </section>
 
   <section id="reviewer-box" class="hidden">
@@ -158,12 +167,13 @@
       toggle("user-box", Boolean(token));
       toggle("applicant-box", Boolean(token) && role === "applicant");
       toggle("reviewer-box", Boolean(token) && isReviewer);
+      toggle("admin-box", Boolean(token) && role === "admin");
       document.getElementById("who").textContent = token ? "Logged in as " + role : "";
       const banner = document.getElementById("role-banner");
       const views = {
         applicant: ["Applicant view", "Upload your documents and follow their status."],
         reviewer: ["Reviewer view", "Open an application, read the AI suggestion with its sources, then decide."],
-        admin: ["Admin view", "You can review applications. Roles are changed through the admin API."],
+        admin: ["Admin view", "Give users the reviewer role and review applications."],
       };
       const view = views[role];
       toggle("role-banner", Boolean(token) && Boolean(view));
@@ -173,6 +183,7 @@
       }
       if (token && role === "applicant") guard(loadMine);
       if (token && isReviewer) guard(loadReview);
+      if (token && role === "admin") guard(loadUsers);
     }
 
     async function login() {
@@ -240,6 +251,24 @@
         a.document_count + " documents <button class='primary' onclick=\"guard(() => openApplication('" +
         esc(a.id) + "'))\">Open</button><div id='app-" + esc(a.id) + "'></div></div>").join("") ||
         "No applications yet.";
+    }
+
+    async function loadUsers() {
+      const users = await api("/admin/users");
+      document.getElementById("user-list").innerHTML = users.map((u, i) =>
+        "<div class='userrow'><span class='who'>" + esc(u.email) + "</span>" +
+        "<select id='role-" + i + "'>" + ["applicant", "reviewer", "admin"].map((r) =>
+          "<option" + (r === u.role ? " selected" : "") + ">" + r + "</option>").join("") + "</select>" +
+        "<button class='primary' data-email='" + esc(u.email) + "' onclick=\"guard(() => changeRole(this.dataset.email, 'role-" + i + "'))\">Save</button></div>"
+      ).join("") || "No users.";
+    }
+
+    async function changeRole(email, selectId) {
+      const newRole = document.getElementById(selectId).value;
+      await api("/admin/users/" + encodeURIComponent(email) + "/role",
+        Object.assign(jsonBody({ role: newRole }), { method: "PATCH" }));
+      await loadUsers();
+      show(email + " is now " + newRole + ".");
     }
 
     async function openApplication(id) {
