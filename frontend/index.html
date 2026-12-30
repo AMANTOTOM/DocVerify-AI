@@ -4,26 +4,60 @@
   <meta charset="UTF-8">
   <title>DocVerify AI</title>
   <style>
-    body { font-family: sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
-    section { border: 1px solid #ccc; padding: 1rem; margin-bottom: 1rem; border-radius: 6px; }
-    input, select, button { margin: 0.25rem 0; padding: 0.4rem; }
-    .error { color: #b00020; }
-    .hidden { display: none; }
-    .ok { color: #14532d; }
-    .hint { color: #555; font-size: 0.9rem; margin: 0.25rem 0 0.5rem; }
-    .banner { padding: 0.6rem 0.9rem; border-radius: 6px; margin-bottom: 1rem; border-left: 6px solid; }
+    :root {
+      --bg: #f4f6fb; --card: #ffffff; --text: #1f2937; --muted: #6b7280; --line: #e5e7eb;
+      --primary: #3730a3; --primary-hover: #312e81; --soft: #eef2ff;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg);
+           color: var(--text); max-width: 860px; margin: 0 auto; padding: 0 1rem 3rem; line-height: 1.5; }
+    header { display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; padding: 1.5rem 0 1rem; }
+    h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.02em; color: var(--primary); }
+    .tagline { color: var(--muted); font-size: 0.95rem; }
+    h2 { margin: 0 0 0.5rem; font-size: 1.2rem; }
+    h3 { margin: 1.25rem 0 0.25rem; font-size: 1rem; }
+    section { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+              padding: 1.25rem 1.5rem; margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06); }
+    input, select, button { font: inherit; margin: 0.25rem 0.25rem 0.25rem 0; padding: 0.5rem 0.7rem;
+                            border: 1px solid #cfd4dc; border-radius: 8px; background: #fff; color: var(--text); }
+    input:focus, select:focus { outline: 2px solid #a5b4fc; border-color: var(--primary); }
+    button { cursor: pointer; font-weight: 600; background: #f3f4f6; }
+    button:hover { background: #e5e7eb; }
+    button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    button.primary:hover { background: var(--primary-hover); }
+    button.good { background: #dcfce7; border-color: #86efac; color: #14532d; }
+    button.good:hover { background: #bbf7d0; }
+    button.bad { background: #fee2e2; border-color: #fca5a5; color: #7f1d1d; }
+    button.bad:hover { background: #fecaca; }
+    .error { color: #b00020; background: #fdecee; border: 1px solid #f5c2c7; padding: 0.6rem 0.9rem; border-radius: 8px; }
+    .ok { color: #14532d; background: #e8f7ec; border: 1px solid #b7e4c2; padding: 0.6rem 0.9rem; border-radius: 8px; }
+    #message:empty { display: none; }
+    #message { margin: 0 0 1rem; }
+    .hidden { display: none !important; }
+    .hint { color: var(--muted); font-size: 0.9rem; margin: 0.25rem 0 0.75rem; }
+    .banner { padding: 0.75rem 1rem; border-radius: 10px; margin-bottom: 1rem; border-left: 6px solid; }
     .role-applicant { background: #e3f0fd; border-color: #1565c0; color: #0d3c6e; }
     .role-reviewer { background: #e1f4e4; border-color: #2e7d32; color: #14532d; }
     .role-admin { background: #efe4f8; border-color: #6a1b9a; color: #4a148c; }
-    .ai { background: #f6f6f6; border-left: 4px solid #888; padding: 0.5rem; margin: 0.25rem 0 0.75rem; }
-    .badge { padding: 0.1rem 0.5rem; border-radius: 4px; font-weight: bold; }
+    #user-box { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 1.25rem; }
+    #login-box { max-width: 520px; margin: 1.5rem auto; }
+    #login-box input { width: 100%; margin-right: 0; }
+    #login-box button { margin-top: 0.5rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; align-items: center; }
+    .app { border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 1rem; margin: 0.6rem 0; background: #fafbff; }
+    .app ul { margin: 0.4rem 0 0.2rem; padding-left: 1.2rem; color: var(--muted); }
+    .doc { border: 1px solid var(--line); border-radius: 10px; padding: 0.75rem 1rem; margin: 0.6rem 0; background: #fff; }
+    .ai { background: #f8f9ff; border-left: 4px solid #818cf8; border-radius: 8px; padding: 0.6rem 0.9rem; margin: 0.5rem 0 0.25rem; }
+    .ai ul { margin: 0.4rem 0 0; padding-left: 1.2rem; }
+    .badge { display: inline-block; padding: 0.1rem 0.6rem; border-radius: 999px; font-weight: 700; font-size: 0.85rem; }
     .verified { background: #d7f0dc; color: #14532d; }
     .needs_review { background: #fdecc8; color: #7a4b00; }
     .rejected { background: #f8d7da; color: #7f1d1d; }
+    footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top: 2rem; }
   </style>
 </head>
 <body>
-  <h1>DocVerify AI</h1>
+  <header><h1>DocVerify AI</h1><span class="tagline">AI-assisted document checks. The reviewer always decides.</span></header>
   <p id="message"></p>
 
   <section id="login-box">
@@ -31,7 +65,7 @@
     <p class="hint">New accounts are applicants. Reviewer and admin roles are set by an administrator.</p>
     <input id="email" type="email" placeholder="Email">
     <input id="password" type="password" placeholder="Password (min. 8 characters)">
-    <button onclick="guard(login)">Log in</button>
+    <button class="primary" onclick="guard(login)">Log in</button>
     <button onclick="guard(register)">Register</button>
   </section>
 
@@ -44,10 +78,11 @@
 
   <section id="applicant-box" class="hidden">
     <h2>My applications</h2>
-    <button onclick="guard(createApplication)">New application</button>
+    <button class="primary" onclick="guard(createApplication)">New application</button>
     <div id="my-applications"></div>
     <h3>Upload documents</h3>
     <p class="hint">Step 1: press New application. Step 2: choose the document type and a file. Step 3: press Upload.</p>
+    <div class="row">
     <select id="application-select"></select>
     <select id="document-type">
       <option>degree certificate</option>
@@ -59,12 +94,13 @@
     </select>
     <input id="files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png">
     <input id="notes" placeholder="Notes (optional)">
-    <button onclick="guard(upload)">Upload</button>
+    <button class="primary" onclick="guard(upload)">Upload</button>
+    </div>
   </section>
 
   <section id="reviewer-box" class="hidden">
     <h2>Review dashboard</h2>
-    <button onclick="guard(loadReview)">Refresh</button>
+    <button class="primary" onclick="guard(loadReview)">Refresh</button>
     <div id="review-list"></div>
   </section>
 
@@ -175,9 +211,9 @@
     async function loadMine() {
       const applications = await api("/applications");
       document.getElementById("my-applications").innerHTML = applications.map((a, i) =>
-        "<p><b>Application " + (i + 1) + "</b> (" + esc(a.status) + ")<ul>" +
+        "<div class='app'><b>Application " + (i + 1) + "</b> (" + esc(a.status) + ")<ul>" +
         a.documents.map((d) => "<li>" + esc(d.document_type) + ": " + esc(d.filename) +
-          " (" + esc(d.status) + ")</li>").join("") + "</ul></p>").join("") || "No applications yet. Press New application first.";
+          " (" + esc(d.status) + ")</li>").join("") + "</ul></div>").join("") || "No applications yet. Press New application first.";
       document.getElementById("application-select").innerHTML = applications.map((a, i) =>
         "<option value='" + esc(a.id) + "'>Application " + (i + 1) + "</option>").join("");
     }
@@ -200,8 +236,8 @@
     async function loadReview() {
       const applications = await api("/review/applications");
       document.getElementById("review-list").innerHTML = applications.map((a) =>
-        "<div><b>" + esc(a.owner) + "</b> – " + esc(a.status) + " – " +
-        a.document_count + " documents <button onclick=\"guard(() => openApplication('" +
+        "<div class='app'><b>" + esc(a.owner) + "</b> – " + esc(a.status) + " – " +
+        a.document_count + " documents <button class='primary' onclick=\"guard(() => openApplication('" +
         esc(a.id) + "'))\">Open</button><div id='app-" + esc(a.id) + "'></div></div>").join("") ||
         "No applications yet.";
     }
@@ -209,13 +245,13 @@
     async function openApplication(id) {
       const a = await api("/review/applications/" + id);
       const buttons = (docId, label, status) =>
-        "<button onclick=\"guard(() => reviewDocument('" + docId + "','" + status + "','" + id +
+        "<button class='" + (status === "Approved" ? "good" : "bad") + "' onclick=\"guard(() => reviewDocument('" + docId + "','" + status + "','" + id +
         "'))\">" + label + "</button> ";
       document.getElementById("app-" + id).innerHTML = a.documents.map((d) =>
         "<div class='doc'>" + esc(d.document_type) + ": " + esc(d.filename) + " (" + esc(d.status) + ") " +
         buttons(d.id, "Approve", "Approved") + buttons(d.id, "Reject", "Rejected") + aiBlock(d) + "</div>").join("") +
-        "<button onclick=\"guard(() => setStatus('" + id + "','Approved'))\">Approve application</button> " +
-        "<button onclick=\"guard(() => setStatus('" + id + "','Rejected'))\">Reject application</button>";
+        "<p><button class='good' onclick=\"guard(() => setStatus('" + id + "','Approved'))\">Approve application</button> " +
+        "<button class='bad' onclick=\"guard(() => setStatus('" + id + "','Rejected'))\">Reject application</button></p>";
     }
 
     function aiBlock(d) {
@@ -249,5 +285,6 @@
 
     refresh();
   </script>
+  <footer>DocVerify AI – university project. All documents used for testing are synthetic.</footer>
 </body>
 </html>
