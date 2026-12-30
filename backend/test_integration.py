@@ -213,7 +213,7 @@ def test_end_to_end_upload_ai_check_and_review(monkeypatch):
     def fake_prompt(name, **values):
         if name == "classify.v1":
             return {"type": "passport", "confidence": 0.9}
-        if name == "extract.v1":
+        if name.startswith("extract"):
             return {"name": "Max", "valid_until": "1 March 2024"}
         return {
             "status": "rejected",

@@ -32,6 +32,10 @@ STATUSES = ["verified", "needs_review", "rejected"]
 MIN_OCR_CONFIDENCE = 60.0
 # The model has a small context window, so only the start of long texts is used.
 MAX_TEXT = 6000
+# Final configuration from the evaluation (setting E)
+EXTRACT_PROMPT = "extract.v2"
+VERIFY_PROMPT = "verify.v2"
+TOP_K = 4
 
 
 def _confidence(value) -> float:
@@ -191,13 +195,19 @@ def analyze_document(document_id: str) -> None:
         result = {"ai_status": "skipped"}
     else:
         try:
-            analysis = analyze_text(text)
+                       analysis = analyze_text(text, extract_prompt=EXTRACT_PROMPT)
         except LLMError:
             result = {"ai_status": "failed"}
         else:
             try:
                 analysis["verification"] = verify(
-                    analysis["type"], analysis["fields"], document.get("ocr_confidence")
+                    analysis["type"],
+                    analysis["fields"],
+                    document.get("ocr_confidence"),
+                    verify_prompt=VERIFY_PROMPT,
+                    top_k=TOP_K,
+                    computed_checks=True,
+                    enforce_dates=True,
                 )
             except LLMError:
                 analysis["verification"] = {
