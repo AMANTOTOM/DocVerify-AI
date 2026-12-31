@@ -225,12 +225,27 @@
       show("Application created. Now choose the document type and a file, then press Upload.");
     }
 
+    const REQUIRED = ["degree certificate", "transcript", "language certificate", "passport", "cv"];
+    const LOW_OCR = 60;
+
+    function missingText(documents) {
+      const have = documents.map((d) => d.document_type);
+      const missing = REQUIRED.filter((type) => !have.includes(type));
+      return missing.length ? "Missing required documents: " + missing.join(", ") + "." : "All required documents are uploaded.";
+    }
+
+    function unreadable(d) {
+      return d.ocr_confidence !== null && d.ocr_confidence !== undefined && d.ocr_confidence < LOW_OCR;
+    }
+
     async function loadMine() {
       const applications = await api("/applications");
       document.getElementById("my-applications").innerHTML = applications.map((a, i) =>
         "<div class='app'><b>Application " + (i + 1) + "</b> (" + (a.documents.length ? esc(a.status) : "empty, add documents below") + ")<ul>" +
         a.documents.map((d) => "<li>" + esc(d.document_type) + ": " + esc(d.filename) +
-          " (" + esc(d.status) + ")</li>").join("") + "</ul></div>").join("") || "No applications yet. Press Create application first.";
+          " (" + esc(d.status) + ")" + (unreadable(d) ? " <b>The scan is hard to read, please upload a clearer scan.</b>" : "") +
+          "</li>").join("") + "</ul><p class='hint'>" + esc(missingText(a.documents)) + "</p></div>").join("") ||
+        "No applications yet. Press Create application first.";
       document.getElementById("application-select").innerHTML = applications.map((a, i) =>
         "<option value='" + esc(a.id) + "'>Application " + (i + 1) + "</option>").join("");
     }
@@ -282,9 +297,12 @@
       const buttons = (docId, label, status) =>
         "<button class='" + (status === "Approved" ? "good" : "bad") + "' onclick=\"guard(() => reviewDocument('" + docId + "','" + status + "','" + id +
         "'))\">" + label + "</button> ";
-      document.getElementById("app-" + id).innerHTML = a.documents.map((d) =>
+      document.getElementById("app-" + id).innerHTML = "<p class='hint'>" + esc(missingText(a.documents)) + "</p>" +
+        a.documents.map((d) =>
         "<div class='doc'>" + esc(d.document_type) + ": " + esc(d.filename) + " (" + esc(d.status) + ") " +
-        buttons(d.id, "Approve", "Approved") + buttons(d.id, "Reject", "Rejected") + aiBlock(d) + "</div>").join("") +
+        buttons(d.id, "Approve", "Approved") + buttons(d.id, "Reject", "Rejected") +
+        (unreadable(d) ? "<div class='ai'><b>Warning:</b> the OCR confidence is only " + Math.round(d.ocr_confidence) +
+          "%. The scan may be blurry. Ask the applicant for a clearer scan.</div>" : "") + aiBlock(d) + "</div>").join("") +
         "<p><button class='good' onclick=\"guard(() => setStatus('" + id + "','Approved'))\">Approve application</button> " +
         "<button class='bad' onclick=\"guard(() => setStatus('" + id + "','Rejected'))\">Reject application</button></p>";
     }
