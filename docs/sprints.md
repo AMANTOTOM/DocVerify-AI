@@ -184,3 +184,74 @@ What we change:
 | #42 | Add Sprint 5 review and retrospective | 2026-12-13 |
 | #43 | Docs/knowledge base | 2026-12-13 |
 | #44 | Add Phase 3 status to the README | 2026-12-13 |
+
+## Sprint 8 (14 to 27 December)
+
+### Planning
+Goal: one working AI path from the upload to the decision of a reviewer. Every upload gets OCR, a local language model reads the fields, a knowledge base search finds the matching rules and a verification step names its sources.
+Selected work: #48 OCR on every upload, #49 LLM service and prompt loader, #50 classification and field extraction, #51 knowledge base search with Qdrant, #52 verification against the retrieved rules.
+
+### Review
+Done: all five items. Every upload is now read with OCR, classified, checked against the knowledge base and saved with a status, findings and sources.
+Not done: showing the AI result in the review dashboard. It moved to Sprint 9.
+
+### Retrospective
+What went well:
+- I built one small working slice first and added features on top of it
+- Every finding has to name a retrieved rule, otherwise the code drops it
+- The model is replaced by a stub in the tests, so the CI stays fast
+
+What did not go well:
+- The small local model needs about 20 seconds per document and never answers "verified"
+- My first prompts did not find the expiry date of passports
+
+What I change:
+- Measure with a labelled dataset before I change a prompt
+
+## Sprint 9 (28 to 31 December)
+
+### Planning
+Goal: evaluate the AI, finish the reviewer and admin views, then write the documentation and deliver the project.
+Selected work: #53 evaluation dataset, scripts and prompt version 2, #54 evaluation results, #55 expiry rules enforced by the code, #56 AI result in the review dashboard, #57 dashboard design, #58 admin panel, #59 status filter and required comment, #60 final configuration in the app, usability test, evaluation report, final documentation, final report and video.
+
+### Review
+Done: #53 to #63. The evaluation compares five settings on 24 synthetic documents, and the app now runs the best one (setting E). Reviewers see the AI result, can filter the queue by status and have to write a comment for each decision. Administrators change roles in the admin panel. After the usability test with three people I changed some texts and buttons in the page (#61). Then I closed four more user stories: the estimated German grade with the modified Bavarian formula (#5), deleting the own account and data as an applicant (#9), the checklist of missing documents (#2) and the warning for unreadable scans (#6).
+Not done: the APS certificate check, the connection to the real Anabin database (#4 is only done for the recognized institutions in the knowledge base), an editor for the knowledge base, an audit log and a preview of the original document for the reviewer. They are future work and are listed in the final report.
+
+### Retrospective
+What went well:
+- The evaluation showed what really helped: the date facts computed by the code and the rule enforced by the code, more than a better prompt
+- All changes went through pull requests with green checks
+- The usability test found problems that I did not see myself, for example the empty application that shows "Submitted"
+
+What did not go well:
+- I updated the README, the sprint log and the board too late
+- The model is very careful, so valid documents also go to a reviewer
+
+What I change:
+- Update the documentation in the same pull request as the code
+- For future work, try a larger model and a clear rule for when "verified" is allowed
+
+## Contribution log: Sprint 8 and Sprint 9
+
+| PR | Change | Merged |
+| --- | --- | --- |
+| #45 | Add Sprint 7 review and Phase 3 contribution log | 2026-12-13 |
+| #46 | Final documentation polish for Phase 3 | 2026-12-13 |
+| #47 | RAG architecture and prompt templates | 2026-12-13 |
+| #48 | Run OCR on every upload | 2026-12-22 |
+| #49 | Add the LLM service and prompt loader | 2026-12-23 |
+| #50 | Classify uploads and extract fields | 2026-12-23 |
+| #51 | Add knowledge base search with chunks, embeddings and Qdrant | 2026-12-23 |
+| #52 | Verify documents against the retrieved rules with cited sources | 2026-12-25 |
+| #53 | Add the evaluation: dataset, script, knowledge files and v2 prompts | 2026-12-28 |
+| #54 | Add the evaluation results | 2026-12-28 |
+| #55 | Let the code reject documents that are proven expired | 2026-12-29 |
+| #56 | Show the AI result in the review dashboard | 2026-12-30 |
+| #57 | Improve the look of the dashboard | 2026-12-30 |
+| #58 | Add the admin panel to give users the reviewer role and improve the look | 2026-12-30 |
+| #59 | Add a status filter to the review queue and require a comment for decisions | 2026-12-30 |
+| #60 | Use the final evaluated configuration for uploaded documents | 2026-12-31 |
+| #61 | Improve the page after the usability test | 2026-12-31 |
+| #62 | Add the estimated German grade and let applicants delete their account | 2026-12-31 |
+| #63 | Show missing required documents and warn about unreadable scans | 2026-12-31 |
