@@ -49,6 +49,7 @@ def test_applicant_uploads_and_reviewer_approves():
 
         mine = client.get("/applications", headers=applicant).json()
         assert mine[0]["documents"][0]["status"] == "Submitted"
+        assert "ocr_confidence" in mine[0]["documents"][0]
 
         review = client.patch(
             f"/review/documents/{document_id}",

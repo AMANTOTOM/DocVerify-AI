@@ -135,6 +135,7 @@ def list_applications(user: Applicant):
                         "document_type": d["document_type"],
                         "filename": d["original_name"],
                         "status": d["status"],
+                        "ocr_confidence": d.get("ocr_confidence"),
                     }
                     for d in docs
                 ],
