@@ -100,6 +100,9 @@
     <input id="notes" placeholder="Notes (optional)">
     <button class="primary" onclick="guard(upload)">Upload</button>
     </div>
+    <h3>My data</h3>
+    <p class="hint">You can delete your account together with all your applications, documents and uploaded files.</p>
+    <button class="bad" onclick="guard(deleteAccount)">Delete my account and all my data</button>
   </section>
 
   <section id="admin-box" class="hidden">
@@ -286,6 +289,13 @@
         "<button class='bad' onclick=\"guard(() => setStatus('" + id + "','Rejected'))\">Reject application</button></p>";
     }
 
+    async function deleteAccount() {
+      if (!confirm("Delete your account with all applications, documents and uploaded files? This cannot be undone.")) return;
+      await api("/me", { method: "DELETE" });
+      logout();
+      show("Your account and all your data were deleted.");
+    }
+
     function aiBlock(d) {
       if (d.ai_status === "pending") {
         return "<div class='ai'>The AI check is running. Press Refresh in a moment.</div>";
@@ -298,10 +308,13 @@
       const findings = v.findings.map((f) => "<li>" + esc(f.statement) +
         " <i>(" + esc(f.source) + ")</i></li>").join("") || "<li>No finding with a source.</li>";
       const ocr = d.ocr_confidence === null ? "n/a" : Math.round(d.ocr_confidence) + "%";
+      const grade = r.converted_grade ? "<br>Estimated German grade: " + esc(r.converted_grade.value) +
+        " (modified Bavarian formula: " + esc(r.converted_grade.formula) + ", source " + esc(r.converted_grade.source) +
+        "). This is only an estimate." : "";
       return "<div class='ai'><span class='badge " + esc(v.status) + "'>" +
         esc(v.status.replace("_", " ")) + "</span> AI suggestion, confidence " +
         Math.round(v.confidence * 100) + "% (the reviewer decides). Type: " + esc(r.type) +
-        ". OCR confidence: " + ocr + "<br>Extracted: " + fields + "<ul>" + findings + "</ul></div>";
+        ". OCR confidence: " + ocr + "<br>Extracted: " + fields + grade + "<ul>" + findings + "</ul></div>";
     }
 
     async function reviewDocument(documentId, status, applicationId) {

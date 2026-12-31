@@ -7,7 +7,8 @@ from pydantic import BaseModel
 
 from admin import router as admin_router
 from auth import create_token, get_current_user, require_role
-from database import users
+from database import applications, documents, users
+from documents import UPLOAD_DIR
 from documents import router as documents_router
 from reviewer import router as reviewer_router
 
@@ -58,6 +59,19 @@ def login(data: LoginRequest):
 
 CurrentUser = Annotated[dict, Depends(get_current_user)]
 AdminUser = Annotated[dict, Depends(require_role("admin"))]
+ApplicantUser = Annotated[dict, Depends(require_role("applicant"))]
+
+
+@app.delete("/me")
+def delete_my_account(user: ApplicantUser):
+    """Delete the account and everything stored for it: applications, documents and uploaded files."""
+    for document in documents.find({"owner": user["email"]}):
+        if document.get("stored_name"):
+            (UPLOAD_DIR / document["stored_name"]).unlink(missing_ok=True)
+    documents.delete_many({"owner": user["email"]})
+    applications.delete_many({"owner": user["email"]})
+    users.delete_one({"email": user["email"]})
+    return {"deleted": user["email"]}
 
 
 @app.get("/me")

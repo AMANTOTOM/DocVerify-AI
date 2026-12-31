@@ -65,6 +65,30 @@ def analyze_text(text: str, extract_prompt: str = "extract.v1") -> dict:
     }
 
 
+def _number(value) -> float | None:
+    try:
+        return float(str(value).replace(",", "."))
+    except (TypeError, ValueError):
+        return None
+
+
+def convert_grade(fields: dict) -> dict | None:
+    """Estimate the German grade with the modified Bavarian formula, or None if it cannot be calculated."""
+    best = _number(fields.get("max_grade"))
+    lowest = _number(fields.get("min_pass_grade"))
+    achieved = _number(fields.get("grade"))
+    if best is None or lowest is None or achieved is None or best == lowest:
+        return None
+    if not min(best, lowest) <= achieved <= max(best, lowest):
+        return None
+    value = 1 + 3 * (best - achieved) / (best - lowest)
+    return {
+        "value": round(value, 1),
+        "formula": f"1 + 3 * ({best:g} - {achieved:g}) / ({best:g} - {lowest:g})",
+        "source": "grade-conversion.md / Formula",
+    }
+
+
 DATE_FORMATS = ("%d %B %Y", "%Y-%m-%d", "%d.%m.%Y", "%B %d, %Y")
 
 
@@ -199,6 +223,9 @@ def analyze_document(document_id: str) -> None:
         except LLMError:
             result = {"ai_status": "failed"}
         else:
+            converted = convert_grade(analysis["fields"])
+            if converted:
+                analysis["converted_grade"] = converted
             try:
                 analysis["verification"] = verify(
                     analysis["type"],

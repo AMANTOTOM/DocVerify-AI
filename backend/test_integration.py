@@ -66,6 +66,27 @@ def test_applicant_uploads_and_reviewer_approves():
         documents.delete_many({"owner": applicant_email})
 
 
+def test_applicant_deletes_own_account_and_data():
+    email, headers = make_user("applicant")
+    application_id = client.post("/applications", headers=headers).json()["id"]
+    assert upload(headers, application_id).status_code == 201
+
+    response = client.delete("/me", headers=headers)
+    assert response.status_code == 200
+    assert users.find_one({"email": email}) is None
+    assert applications.count_documents({"owner": email}) == 0
+    assert documents.count_documents({"owner": email}) == 0
+
+
+def test_only_applicants_can_delete_their_own_account():
+    email, headers = make_user("reviewer")
+    try:
+        assert client.delete("/me", headers=headers).status_code == 403
+        assert users.find_one({"email": email}) is not None
+    finally:
+        users.delete_one({"email": email})
+
+
 def test_wrong_file_type_is_refused():
     email, applicant = make_user("applicant")
     try:
