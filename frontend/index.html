@@ -80,10 +80,12 @@
 
   <section id="applicant-box" class="hidden">
     <h2>My applications</h2>
-    <button class="primary" onclick="guard(createApplication)">New application</button>
+    <button class="primary" onclick="guard(createApplication)">Create application</button>
+    <button onclick="guard(loadMine)">Refresh</button>
     <div id="my-applications"></div>
+    <p class="hint">After an upload the AI check takes up to a minute. The reviewer sees its result. Press Refresh to update the status of your documents.</p>
     <h3>Upload documents</h3>
-    <p class="hint">Step 1: press New application. Step 2: choose the document type and a file. Step 3: press Upload.</p>
+    <p class="hint">Step 1: press Create application. Step 2: choose the application, the document type and a file. Step 3: press Upload. An application without documents stays empty.</p>
     <div class="row">
     <select id="application-select"></select>
     <select id="document-type">
@@ -109,6 +111,7 @@
 
   <section id="reviewer-box" class="hidden">
     <h2>Review dashboard</h2>
+    <p class="hint">How to read the AI suggestion: the AI only suggests, you decide. <b>rejected</b> means a problem was proven (for example an expired document), <b>needs review</b> means check it yourself, <b>verified</b> means no problem was found. Every finding shows the rule it is based on. Confidence shows how sure the AI is. Press Refresh while a check is still running.</p>
     <button class="primary" onclick="guard(loadReview)">Refresh</button>
     <div id="review-list"></div>
   </section>
@@ -222,9 +225,9 @@
     async function loadMine() {
       const applications = await api("/applications");
       document.getElementById("my-applications").innerHTML = applications.map((a, i) =>
-        "<div class='app'><b>Application " + (i + 1) + "</b> (" + esc(a.status) + ")<ul>" +
+        "<div class='app'><b>Application " + (i + 1) + "</b> (" + (a.documents.length ? esc(a.status) : "empty, add documents below") + ")<ul>" +
         a.documents.map((d) => "<li>" + esc(d.document_type) + ": " + esc(d.filename) +
-          " (" + esc(d.status) + ")</li>").join("") + "</ul></div>").join("") || "No applications yet. Press New application first.";
+          " (" + esc(d.status) + ")</li>").join("") + "</ul></div>").join("") || "No applications yet. Press Create application first.";
       document.getElementById("application-select").innerHTML = applications.map((a, i) =>
         "<option value='" + esc(a.id) + "'>Application " + (i + 1) + "</option>").join("");
     }
@@ -232,7 +235,7 @@
     async function upload() {
       const id = document.getElementById("application-select").value;
       const files = document.getElementById("files").files;
-      if (!id || files.length === 0) throw new Error("Create an application first (button New application), then choose a file.");
+      if (!id || files.length === 0) throw new Error("Create an application first (button Create application), then choose a file.");
       const form = new FormData();
       form.append("document_type", document.getElementById("document-type").value);
       form.append("notes", document.getElementById("notes").value);
